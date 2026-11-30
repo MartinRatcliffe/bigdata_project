@@ -23,17 +23,27 @@ Has home advantage in the Premier League, Ligue 1 and La Liga changed since 2015
 Do bookmakers' odds price it correctly: does a team given a 60% implied probability actually win about 60% of the time?
 We compare actual home win rates with odds-implied probabilities over 10 seasons.
 
-## S3 paths
-| Layer | Path |
-|---|---|
-| Bronze (raw, unmodified) | `s3://user-m-ratcliffe-ece/raw/football-data/` |
-| Silver | TODO |
-| Gold | TODO |
+## S3 paths (bucket `user-m-ratcliffe-ece`)
+| Layer | Path | Format |
+|---|---|---|
+| Bronze (raw, unmodified) | `s3://user-m-ratcliffe-ece/raw/football-data/` | 30 CSV |
+| Silver (cleaned, merged) | `s3://user-m-ratcliffe-ece/silver/matches/` | Parquet, partitioned by `league_code` |
+| Gold (analysis tables) | TODO | TODO |
 
 ## Reproduction
 ```bash
-bash src/download.sh                          # download the 30 raw CSV files into raw/
-bash src/upload_s3.sh                         # upload them unchanged to S3 (bronze)
-duckdb -c ".read src/quality_checks.sql"      # data quality checks on bronze
-# TODO: silver (Spark job), gold (SQL), independent verification
+# 0. S3 access: reload valid credentials (needed if the service is old) and use your own bucket
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+eval "$(aws configure export-credentials --profile default --format env)"
+export BUCKET="$KUBERNETES_NAMESPACE"
+
+# 1. Bronze: download, upload unchanged, check quality
+bash src/download.sh
+bash src/upload_s3.sh
+duckdb -c ".read src/quality_checks.sql"
+
+# 2. Silver: clean and merge with Spark
+python src/silver.py
+
+# TODO:  gold (SQL), independent verification
 ```
