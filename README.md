@@ -5,7 +5,8 @@
 - Pablo Gatsis
 
 ## Prerequisites
-- Onyxia `vscode-pyspark` service (provides `aws` CLI, DuckDB CLI, Spark)
+- Onyxia `vscode-pyspark` service (provides `aws` CLI, DuckDB CLI, Spark 4, Python 3); default resources are enough (dataset is 4 MiB, silver runs in ~1 min)
+- Python packages for the verification: `pip install pandas pyarrow` (already present on the image)
 - S3 credentials loaded automatically from the Onyxia `AWS_*` environment variables (no secret in this repository)
 
 ## Dataset
@@ -28,7 +29,7 @@ We compare actual home win rates with odds-implied probabilities over 10 seasons
 |---|---|---|
 | Bronze (raw, unmodified) | `s3://user-m-ratcliffe-ece/raw/football-data/` | 30 CSV |
 | Silver (cleaned, merged) | `s3://user-m-ratcliffe-ece/silver/matches/` | Parquet, partitioned by `league_code` |
-| Gold (analysis tables) | TODO | TODO |
+| Gold (analysis tables) | `s3://user-m-ratcliffe-ece/gold/` | 3 Parquet: `home_advantage_by_season`, `home_advantage_by_period`, `calibration` |
 
 ## Reproduction
 ```bash
@@ -45,5 +46,9 @@ duckdb -c ".read src/quality_checks.sql"
 # 2. Silver: clean and merge with Spark
 python src/silver.py
 
-# TODO:  gold (SQL), independent verification
+# 3. Gold: build the 3 analysis tables with DuckDB SQL, written to S3
+duckdb -c ".read src/gold.sql"
+
+# 4. Independent verification: recompute gold from the raw CSVs with pandas
+python src/verify_pandas.py 2>&1 | tee evidence/verify_run.log   # expect "RÉSULTAT : OK"
 ```
