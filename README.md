@@ -8,6 +8,7 @@
 - Onyxia `vscode-pyspark` service (provides `aws` CLI, DuckDB CLI, Spark 4, Python 3); default resources are enough (dataset is 4 MiB, silver runs in ~1 min)
 - Python packages for the verification: `pip install pandas pyarrow` (already present on the image)
 - S3 credentials loaded automatically from the Onyxia `AWS_*` environment variables (no secret in this repository)
+- If credentials expired: Onyxia → My Account → S3 Profile → Renew tokens, then `export` the 3 `AWS_*` values in the terminal (or restart the service)
 
 ## Dataset
 | | |
