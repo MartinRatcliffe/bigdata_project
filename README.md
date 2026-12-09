@@ -24,12 +24,14 @@ Has home advantage in the Premier League, Ligue 1 and La Liga changed since 2015
 Do bookmakers' odds price it correctly: does a team given a 60% implied probability actually win about 60% of the time?
 We compare actual home win rates with odds-implied probabilities over 10 seasons.
 
-## S3 paths (bucket `user-m-ratcliffe-ece`)
-| Layer | Path | Format |
-|---|---|---|
-| Bronze (raw, unmodified) | `s3://user-m-ratcliffe-ece/raw/football-data/` | 30 CSV |
-| Silver (cleaned, merged) | `s3://user-m-ratcliffe-ece/silver/matches/` | Parquet, partitioned by `league_code` |
-| Gold (analysis tables) | `s3://user-m-ratcliffe-ece/gold/` | 3 Parquet: `home_advantage_by_season`, `home_advantage_by_period`, `calibration` |
+## S3 paths
+Each member runs the pipeline in their own Onyxia bucket (`$BUCKET`, default `$KUBERNETES_NAMESPACE`), with the same prefixes:
+
+| Layer | Martin | Pablo | Format |
+|---|---|---|---|
+| Bronze (raw, unmodified) | `s3://user-m-ratcliffe-ece/raw/football-data/` | `s3://user-p-gatsis-ece/raw/football-data/` | 30 CSV |
+| Silver (cleaned, merged) | `s3://user-m-ratcliffe-ece/silver/matches/` | `s3://user-p-gatsis-ece/silver/matches/` | Parquet, partitioned by `league_code` |
+| Gold (analysis tables) | `s3://user-m-ratcliffe-ece/gold/` | `s3://user-p-gatsis-ece/gold/` | 3 Parquet: `home_advantage_by_season`, `home_advantage_by_period`, `calibration` |
 
 ## Reproduction
 ```bash
