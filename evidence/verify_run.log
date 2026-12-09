@@ -1,0 +1,13 @@
+Vérification pandas 3.1.1 | namespace user-m-ratcliffe-ece | bucket user-m-ratcliffe-ece | 2026-12-09 07:56:12
+Source : s3://user-m-ratcliffe-ece/raw/football-data/ (30 CSV bruts)
+Lignes brutes lues : 11152
+Matchs après nettoyage : 11151  (dates illisibles : 0, cotes Bet365 manquantes : 3)
+
+== home_advantage_by_season : 30 lignes, 210 valeurs comparées
+OK : toutes les valeurs gold sont retrouvées par pandas
+Total des matchs : pandas=11151  gold=11151
+
+== calibration : 10 lignes, 50 valeurs comparées
+OK : toutes les valeurs gold sont retrouvées par pandas
+
+RÉSULTAT : OK, gold confirmé par pandas
